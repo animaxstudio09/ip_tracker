@@ -5,6 +5,18 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#0b0b18">
 <title>Admin Panel</title>
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="icon" href="icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Admin Panel">
+<script>
+window.installEvt=null;
+addEventListener('beforeinstallprompt',e=>{e.preventDefault();window.installEvt=e;});
+if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+fetch('manifest.json').then(r=>r.json()).then(m=>{const n=m.short_name||m.name;if(n)document.querySelector('meta[name="apple-mobile-web-app-title"]').content=n;}).catch(()=>{});
+</script>
 <style>
 @import url('https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&family=Rajdhani:wght@600;700&display=swap');
 :root{--bg:#0b0b18;--side:#10102a;--card:#16163a;--card2:#1e1e48;--line:rgba(255,255,255,.1);--p:#8b5cf6;--pink:#ff3d81;--amber:#ffb020;--cyan:#22d3ee;--green:#22c55e;--red:#ef4444;--txt:#f4f4ff;--mut:#9aa0c6;--grad:linear-gradient(135deg,#8b5cf6,#ff3d81 60%,#ffb020)}
@@ -139,6 +151,11 @@ img.th{width:44px;height:44px;border-radius:10px;object-fit:cover}
 .uc .st{font-size:11px;padding:2px 8px}
 .cpn{display:flex;align-items:center;gap:8px;margin-top:4px}
 .pm{display:flex;flex-direction:column;gap:12px}.panel b{font-size:15px}
+.inst[hidden],#ihelp[hidden]{display:none}
+header .inst{margin-left:auto;white-space:nowrap;flex:none}
+#ihelp{position:fixed;inset:0;z-index:9999;background:rgba(0,0,0,.7);display:flex;align-items:flex-end;justify-content:center;padding:16px 16px calc(16px + env(safe-area-inset-bottom))}
+#ihelp div{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px;width:100%;max-width:420px;line-height:1.8}
+#ihelp .btn{width:100%;margin-top:12px}
 </style>
 </head>
 <body>
@@ -149,16 +166,37 @@ img.th{width:44px;height:44px;border-radius:10px;object-fit:cover}
     <input id="lp" type="password" placeholder="Password" required>
     <button class="btn" type="submit">Login</button>
     <p class="muted" id="lm"></p>
+    <button class="btn inst" type="button">📲 অ্যাপ ইন্সটল করুন</button>
   </form>
 </div>
 <div id="shell" style="display:none">
   <aside id="side"></aside>
   <main>
-    <header><button id="burger">☰</button><h1 id="ptitle">Dashboard</h1><span class="muted" id="who"></span></header>
+    <header><button id="burger">☰</button><h1 id="ptitle">Dashboard</h1><span class="muted" id="who"></span><button class="btn sm inst" type="button">📲 ইন্সটল</button></header>
     <section id="page"></section>
   </main>
 </div>
 <div id="modal"></div>
+<div id="ihelp" hidden><div><b>অ্যাপ ইন্সটল করবেন যেভাবে</b><p id="itext"></p><button class="btn" type="button" id="iclose">ঠিক আছে</button></div></div>
+<script>
+(()=>{
+  const btns=document.querySelectorAll('.inst'),box=document.getElementById('ihelp'),ua=navigator.userAgent;
+  const ios=/iPad|iPhone|iPod/.test(ua)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+  const hide=()=>btns.forEach(b=>b.hidden=true);
+  if(matchMedia('(display-mode: standalone)').matches||navigator.standalone)hide();
+  addEventListener('appinstalled',()=>{window.installEvt=null;hide();});
+  btns.forEach(b=>b.onclick=async()=>{
+    const e=window.installEvt;
+    if(e){window.installEvt=null;e.prompt();await e.userChoice;return;}
+    let t;
+    if(/FBAN|FBAV|FB_IAB|Instagram|Messenger|; wv\)/.test(ua))t='এই ব্রাউজার থেকে ইন্সটল করা যাবে না। লিংকটি কপি করে '+(ios?'Safari':'Chrome')+' এ খুলুন।';
+    else if(ios)t='১. Share বাটনে চাপুন (উপরে তীর দেওয়া চৌকো আইকন; না দেখলে ⋯ মেনু)<br>২. "Add to Home Screen" বেছে নিন<br>৩. "Add" চাপুন';
+    else t='১. ব্রাউজারের ⋮ মেনু খুলুন<br>২. "Install app" অথবা "Add to Home screen" চাপুন<br>আগে ইন্সটল করা থাকলে হোম স্ক্রিন বা অ্যাপ লিস্টে দেখুন।';
+    document.getElementById('itext').innerHTML=t;box.hidden=false;
+  });
+  document.getElementById('iclose').onclick=()=>box.hidden=true;
+})();
+</script>
 <script type="module">
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
 import * as A from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
