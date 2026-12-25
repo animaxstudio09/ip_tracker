@@ -1,0 +1,29 @@
+<!-- 1) Put this inside <head>, alongside your other <meta> tags -->
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#0a0424">
+<link rel="apple-touch-icon" href="icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+
+<!-- 2) Put this button wherever you want "Install App" to show (e.g. your Profile page) -->
+<button id="installBtn" style="display:none">📲 Install App</button>
+
+<!-- 3) Put this script near the end of <body>, after the button exists in the page -->
+<script>
+  if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js');
+  let deferredPrompt;
+  const installBtn = document.getElementById('installBtn');
+  window.addEventListener('beforeinstallprompt', e => {
+    e.preventDefault();
+    deferredPrompt = e;
+    installBtn.style.display = 'inline-block'; // only Android Chrome shows this automatically
+  });
+  installBtn.onclick = async () => {
+    if (!deferredPrompt) return;
+    deferredPrompt.prompt();
+    await deferredPrompt.userChoice;
+    deferredPrompt = null;
+    installBtn.style.display = 'none';
+  };
+  window.addEventListener('appinstalled', () => installBtn.style.display = 'none');
+</script>
