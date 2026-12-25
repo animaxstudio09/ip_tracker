@@ -1,6 +1,6 @@
 {
-  "name": "My App Name",
-  "short_name": "MyApp",
+  "name": "Arena Admin",
+  "short_name": "arena",
   "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",
